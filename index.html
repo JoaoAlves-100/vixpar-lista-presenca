@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VIXPAR - Teste de Câmera</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f0f5f1;
+      font-family: Arial, sans-serif;
+      color: #26352c;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 20px auto;
+      background: white;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 3px 12px #00000015;
+    }
+
+    header {
+      background: #087b45;
+      color: white;
+      text-align: center;
+      padding: 24px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+    }
+
+    main {
+      padding: 22px;
+    }
+
+    video {
+      width: 100%;
+      min-height: 250px;
+      background: #10251a;
+      border-radius: 12px;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #087b45;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .5;
+    }
+
+    #mensagem {
+      margin-top: 15px;
+      padding: 14px;
+      background: #e8f5ec;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+
+    .aviso {
+      font-size: 13px;
+      color: #555;
+      line-height: 1.5;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>VIXPAR</h1>
+      LISTA DE PRESENÇA DIGITAL
+    </header>
+
+    <main>
+      <h2>Teste de câmera</h2>
+
+      <p>
+        Clique no botão abaixo e autorize o navegador
+        a acessar a câmera do dispositivo.
+      </p>
+
+      <video id="video" autoplay playsinline muted></video>
+
+      <button id="abrir" onclick="abrirCamera()">
+        ABRIR CÂMERA
+      </button>
+
+      <button id="fechar" onclick="fecharCamera()" disabled>
+        FECHAR CÂMERA
+      </button>
+
+      <div id="mensagem">
+        Aguardando autorização para abrir a câmera.
+      </div>
+
+      <p class="aviso">
+        Esta é somente uma página de teste. Ainda não realiza
+        reconhecimento facial, não identifica colaboradores
+        e não salva fotografias ou dados biométricos.
+      </p>
+    </main>
+  </div>
+
+  <script>
+    let fluxoCamera = null;
+
+    async function abrirCamera() {
+      const mensagem = document.getElementById("mensagem");
+      const video = document.getElementById("video");
+      const botaoAbrir = document.getElementById("abrir");
+      const botaoFechar = document.getElementById("fechar");
+
+      try {
+        if (!navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia) {
+          throw new Error(
+            "Navegador sem suporte à câmera ou página fora de HTTPS."
+          );
+        }
+
+        mensagem.textContent =
+          "Solicitando autorização para acessar a câmera...";
+
+        fluxoCamera =
+          await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+              facingMode: "user"
+            }
+          });
+
+        video.srcObject = fluxoCamera;
+        await video.play();
+
+        mensagem.textContent =
+          "Câmera aberta com sucesso! O teste funcionou.";
+
+        botaoAbrir.disabled = true;
+        botaoFechar.disabled = false;
+
+      } catch (erro) {
+        mensagem.textContent =
+          "Não foi possível abrir a câmera: " + erro.message;
+
+        console.error(erro);
+      }
+    }
+
+    function fecharCamera() {
+      if (fluxoCamera) {
+        fluxoCamera.getTracks().forEach(track => track.stop());
+        fluxoCamera = null;
+      }
+
+      document.getElementById("video").srcObject = null;
+      document.getElementById("mensagem").textContent =
+        "Câmera fechada.";
+
+      document.getElementById("abrir").disabled = false;
+      document.getElementById("fechar").disabled = true;
+    }
+  </script>
+</body>
+</html>
