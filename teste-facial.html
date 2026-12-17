@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIXPAR - Teste Facial</title>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f2;
+  color: #26352d;
+  text-align: center;
+  margin: 0;
+  padding: 20px;
+}
+header {
+  background: #087b46;
+  color: white;
+  padding: 22px;
+  border-radius: 12px;
+}
+main {
+  max-width: 650px;
+  margin: 20px auto;
+  background: white;
+  padding: 20px;
+  border-radius: 14px;
+}
+video {
+  width: 100%;
+  max-width: 560px;
+  background: #111;
+  border-radius: 12px;
+  transform: scaleX(-1);
+}
+button {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin: 12px 0;
+  border: 0;
+  border-radius: 9px;
+  background: #087b46;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+#status {
+  padding: 15px;
+  background: #e7f4ec;
+  border-radius: 9px;
+  margin-top: 15px;
+  min-height: 24px;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>VIXPAR</h1>
+  <p>TESTE DE RECONHECIMENTO FACIAL</p>
+</header>
+
+<main>
+  <h2>Teste da câmera</h2>
+  <video id="video" autoplay muted playsinline></video>
+
+  <button id="abrir" onclick="abrirCamera()">ABRIR CÂMERA</button>
+  <button id="cadastrar" onclick="cadastrarRosto()" disabled>
+    CADASTRAR ROSTO DE TESTE
+  </button>
+  <button id="reconhecer" onclick="reconhecerRosto()" disabled>
+    TESTAR RECONHECIMENTO
+  </button>
+  <button onclick="fecharCamera()">FECHAR CÂMERA</button>
+
+  <div id="status">Aguardando início do teste.</div>
+  <p><small>Teste experimental. Nenhuma presença será registrada e nenhuma imagem será enviada à planilha.</small></p>
+</main>
+
+<script>
+const video = document.getElementById('video');
+const statusEl = document.getElementById('status');
+
+let camera = null;
+let rostoCadastrado = null;
+let modelosCarregados = false;
+
+const MODELOS =
+  'https://cdn.jsdelivr.net/gh/vladmandic/face-api/model/';
+
+function informar(mensagem) {
+  statusEl.textContent = mensagem;
+}
+
+async function carregarModelos() {
+  if (modelosCarregados) return;
+
+  informar('Carregando modelos de reconhecimento facial...');
+
+  await Promise.all([
+    faceapi.nets.tinyFaceDetector.loadFromUri(MODELOS),
+    faceapi.nets.faceLandmark68Net.loadFromUri(MODELOS),
+    faceapi.nets.faceRecognitionNet.loadFromUri(MODELOS)
+  ]);
+
+  modelosCarregados = true;
+}
+
+async function abrirCamera() {
+  try {
+    await carregarModelos();
+
+    camera = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: 'user',
+        width: { ideal: 640 },
+        height: { ideal: 480 }
+      },
+      audio: false
+    });
+
+    video.srcObject = camera;
+
+    await video.play();
+
+    document.getElementById('cadastrar').disabled = false;
+    informar('Câmera aberta. Posicione o rosto no centro.');
+  } catch (erro) {
+    informar('Não foi possível abrir a câmera ou carregar os modelos: ' + erro.message);
+  }
+}
+
+async function obterRosto() {
+  return await faceapi
+    .detectSingleFace(
+      video,
+      new faceapi.TinyFaceDetectorOptions({
+        inputSize: 416,
+        scoreThreshold: 0.5
+      })
+    )
+    .withFaceLandmarks()
+    .withFaceDescriptor();
+}
+
+async function cadastrarRosto() {
+  try {
+    informar('Analisando rosto...');
+
+    const resultado = await obterRosto();
+
+    if (!resultado) {
+      informar('Nenhum rosto detectado. Olhe diretamente para a câmera.');
+      return;
+    }
+
+    rostoCadastrado = resultado.descriptor;
+
+    document.getElementById('reconhecer').disabled = false;
+
+    informar('Rosto de teste cadastrado nesta sessão do navegador!');
+  } catch (erro) {
+    informar('Erro na captura: ' + erro.message);
+  }
+}
+
+async function reconhecerRosto() {
+  try {
+    if (!rostoCadastrado) {
+      informar('Cadastre primeiro um rosto de teste.');
+      return;
+    }
+
+    informar('Comparando características faciais...');
+
+    const resultado = await obterRosto();
+
+    if (!resultado) {
+      informar('Não foi possível detectar um rosto.');
+      return;
+    }
+
+    const distancia = faceapi.euclideanDistance(
+      rostoCadastrado,
+      resultado.descriptor
+    );
+
+    if (distancia < 0.50) {
+      informar('ROSTO COMPATÍVEL COM O CADASTRO DE TESTE. Distância: ' + distancia.toFixed(3));
+    } else {
+      informar('ROSTO DIFERENTE DO CADASTRO DE TESTE. Distância: ' + distancia.toFixed(3));
+    }
+  } catch (erro) {
+    informar('Erro no reconhecimento: ' + erro.message);
+  }
+}
+
+function fecharCamera() {
+  if (camera) {
+    camera.getTracks().forEach(track => track.stop());
+    camera = null;
+  }
+
+  video.srcObject = null;
+  document.getElementById('cadastrar').disabled = true;
+  document.getElementById('reconhecer').disabled = true;
+  rostoCadastrado = null;
+
+  informar('Câmera fechada. Cadastro de teste apagado desta sessão.');
+}
+</script>
+</body>
+</html>
