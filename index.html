@@ -2,185 +2,283 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VIXPAR - Teste de Câmera</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIXPAR - Lista de Presença Digital</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #f0f5f1;
-      font-family: Arial, sans-serif;
-      color: #26352c;
-    }
-
-    .container {
-      max-width: 500px;
-      margin: 20px auto;
-      background: white;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 3px 12px #00000015;
-    }
-
-    header {
-      background: #087b45;
-      color: white;
-      text-align: center;
-      padding: 24px;
-    }
-
-    header h1 {
-      margin: 0 0 8px;
-    }
-
-    main {
-      padding: 22px;
-    }
-
-    video {
-      width: 100%;
-      min-height: 250px;
-      background: #10251a;
-      border-radius: 12px;
-      object-fit: cover;
-      transform: scaleX(-1);
-    }
-
-    button {
-      width: 100%;
-      padding: 16px;
-      margin-top: 14px;
-      border: 0;
-      border-radius: 8px;
-      background: #087b45;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: .5;
-    }
-
-    #mensagem {
-      margin-top: 15px;
-      padding: 14px;
-      background: #e8f5ec;
-      border-radius: 8px;
-      line-height: 1.5;
-    }
-
-    .aviso {
-      font-size: 13px;
-      color: #555;
-      line-height: 1.5;
-      margin-top: 18px;
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:16px;background:#f0f5f1;
+  font-family:Arial,sans-serif;color:#26352c
+}
+.container{
+  max-width:550px;margin:15px auto;background:white;
+  border-radius:14px;overflow:hidden;
+  box-shadow:0 3px 12px #00000015
+}
+header{
+  background:#087b45;color:white;text-align:center;padding:24px
+}
+header h1{margin:0 0 8px}
+main{padding:22px}
+label{display:block;font-weight:bold;margin:16px 0 7px}
+input{
+  width:100%;padding:14px;border:1px solid #ccc;
+  border-radius:8px;font-size:17px
+}
+button{
+  width:100%;padding:15px;margin-top:14px;border:0;
+  border-radius:8px;background:#087b45;color:white;
+  font-size:16px;font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secundario{background:#596b61}
+#mensagem{
+  margin-top:15px;padding:14px;background:#e8f5ec;
+  border-radius:8px;line-height:1.5
+}
+.erro{background:#fdecec!important;color:#a32929}
+#identidade,#cameraArea{display:none;margin-top:22px}
+.nome{
+  padding:15px;background:#f0f5f1;border-radius:8px;
+  font-size:20px;font-weight:bold
+}
+video{
+  width:100%;min-height:250px;background:#10251a;
+  border-radius:12px;object-fit:cover;transform:scaleX(-1)
+}
+.aviso{font-size:13px;color:#555;line-height:1.5}
+</style>
 </head>
 
 <body>
-  <div class="container">
-    <header>
-      <h1>VIXPAR</h1>
-      LISTA DE PRESENÇA DIGITAL
-    </header>
+<div class="container">
+<header>
+<h1>VIXPAR</h1>
+LISTA DE PRESENÇA DIGITAL
+</header>
 
-    <main>
-      <h2>Teste de câmera</h2>
+<main>
+<section>
+<h2>Identificação</h2>
+<p>Informe sua matrícula para consultar seu cadastro.</p>
 
-      <p>
-        Clique no botão abaixo e autorize o navegador
-        a acessar a câmera do dispositivo.
-      </p>
+<label for="matricula">Matrícula</label>
+<input id="matricula" type="text" inputmode="numeric"
+       placeholder="Digite sua matrícula">
 
-      <video id="video" autoplay playsinline muted></video>
+<button id="consultar" onclick="consultarMatricula()">
+CONSULTAR
+</button>
 
-      <button id="abrir" onclick="abrirCamera()">
-        ABRIR CÂMERA
-      </button>
+<div id="mensagem">
+Aguardando identificação.
+</div>
+</section>
 
-      <button id="fechar" onclick="fecharCamera()" disabled>
-        FECHAR CÂMERA
-      </button>
+<section id="identidade">
+<h2>Confirme sua identificação</h2>
+<p>Encontramos o seguinte colaborador:</p>
+<div class="nome" id="nome"></div>
+<p>Este nome corresponde à sua identificação?</p>
 
-      <div id="mensagem">
-        Aguardando autorização para abrir a câmera.
-      </div>
+<button onclick="confirmarIdentidade()">
+SIM, SOU EU
+</button>
 
-      <p class="aviso">
-        Esta é somente uma página de teste. Ainda não realiza
-        reconhecimento facial, não identifica colaboradores
-        e não salva fotografias ou dados biométricos.
-      </p>
-    </main>
-  </div>
+<button class="secundario" onclick="recusarIdentidade()">
+NÃO SOU EU
+</button>
+</section>
 
-  <script>
-    let fluxoCamera = null;
+<section id="cameraArea">
+<h2>Cadastro facial</h2>
+<p>
+Antes de iniciar, confirme que recebeu as informações
+sobre o uso dos seus dados biométricos e que deseja
+participar voluntariamente.
+</p>
 
-    async function abrirCamera() {
-      const mensagem = document.getElementById("mensagem");
-      const video = document.getElementById("video");
-      const botaoAbrir = document.getElementById("abrir");
-      const botaoFechar = document.getElementById("fechar");
+<label>
+<input type="checkbox" id="consentimento" style="width:auto">
+Li as informações e concordo com o cadastro biométrico.
+</label>
 
-      try {
-        if (!navigator.mediaDevices ||
-            !navigator.mediaDevices.getUserMedia) {
-          throw new Error(
-            "Navegador sem suporte à câmera ou página fora de HTTPS."
-          );
-        }
+<video id="video" autoplay playsinline muted></video>
 
-        mensagem.textContent =
-          "Solicitando autorização para acessar a câmera...";
+<button id="abrir" onclick="abrirCamera()">
+ABRIR CÂMERA
+</button>
 
-        fluxoCamera =
-          await navigator.mediaDevices.getUserMedia({
-            audio: false,
-            video: {
-              facingMode: "user"
-            }
-          });
+<button id="fechar" class="secundario"
+        onclick="fecharCamera()" disabled>
+FECHAR CÂMERA
+</button>
 
-        video.srcObject = fluxoCamera;
-        await video.play();
+<p class="aviso">
+Esta etapa abre a câmera para teste. Ainda não grava
+fotografias, não registra modelos faciais e não confirma
+a identidade por reconhecimento facial.
+</p>
+</section>
+</main>
+</div>
 
-        mensagem.textContent =
-          "Câmera aberta com sucesso! O teste funcionou.";
+<script>
+const URL_APPS_SCRIPT =
+"https://script.google.com/macros/s/AKfycbys1yGVz48Lzr_oWwLv3cfYmuq4GLebZ4dfaODJ7sg8J2K37ZsamwklA-XZDIGW1eY3uA/exec";
 
-        botaoAbrir.disabled = true;
-        botaoFechar.disabled = false;
+let colaborador = null;
+let fluxoCamera = null;
+let consultaEmAndamento = false;
 
-      } catch (erro) {
-        mensagem.textContent =
-          "Não foi possível abrir a câmera: " + erro.message;
+function mostrarMensagem(texto, erro=false){
+  const caixa=document.getElementById("mensagem");
+  caixa.textContent=texto;
+  caixa.className=erro?"erro":"";
+}
 
-        console.error(erro);
-      }
+function consultarMatricula(){
+  if(consultaEmAndamento)return;
+
+  const matricula=document.getElementById("matricula").value.trim();
+
+  if(!matricula){
+    mostrarMensagem("Informe sua matrícula.",true);
+    return;
+  }
+
+  consultaEmAndamento=true;
+  document.getElementById("consultar").disabled=true;
+  document.getElementById("identidade").style.display="none";
+  document.getElementById("cameraArea").style.display="none";
+
+  mostrarMensagem("Consultando cadastro...");
+
+  const callback="vixparResposta";
+
+  window[callback]=function(resultado){
+    consultaEmAndamento=false;
+    document.getElementById("consultar").disabled=false;
+
+    const script=document.getElementById("consultaScript");
+    if(script)script.remove();
+
+    delete window[callback];
+
+    if(!resultado || !resultado.ok){
+      colaborador=null;
+      mostrarMensagem(
+        resultado?.mensagem || "Não foi possível consultar a matrícula.",
+        true
+      );
+      return;
     }
 
-    function fecharCamera() {
-      if (fluxoCamera) {
-        fluxoCamera.getTracks().forEach(track => track.stop());
-        fluxoCamera = null;
-      }
+    colaborador=resultado;
 
-      document.getElementById("video").srcObject = null;
-      document.getElementById("mensagem").textContent =
-        "Câmera fechada.";
+    document.getElementById("nome").textContent=resultado.nome;
+    document.getElementById("identidade").style.display="block";
 
-      document.getElementById("abrir").disabled = false;
-      document.getElementById("fechar").disabled = true;
+    mostrarMensagem("Cadastro localizado. Confirme sua identificação.");
+  };
+
+  const script=document.createElement("script");
+  script.id="consultaScript";
+
+  script.onerror=function(){
+    consultaEmAndamento=false;
+    document.getElementById("consultar").disabled=false;
+    script.remove();
+    delete window[callback];
+    mostrarMensagem("Falha na comunicação com o sistema. Tente novamente.",true);
+  };
+
+  script.src=URL_APPS_SCRIPT+
+    "?acao=consultarMatricula"+
+    "&matricula="+encodeURIComponent(matricula)+
+    "&callback="+callback+
+    "&t="+Date.now();
+
+  document.body.appendChild(script);
+}
+
+function confirmarIdentidade(){
+  if(!colaborador)return;
+
+  document.getElementById("cameraArea").style.display="block";
+  document.getElementById("cameraArea").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+function recusarIdentidade(){
+  colaborador=null;
+  fecharCamera();
+  document.getElementById("identidade").style.display="none";
+  document.getElementById("cameraArea").style.display="none";
+  document.getElementById("matricula").value="";
+  mostrarMensagem("Identificação recusada. Consulte o responsável.");
+}
+
+async function abrirCamera(){
+  const mensagem=document.getElementById("mensagem");
+
+  if(!colaborador){
+    mostrarMensagem("Consulte e confirme sua identificação primeiro.",true);
+    return;
+  }
+
+  if(!document.getElementById("consentimento").checked){
+    mensagem.textContent="É necessário registrar seu consentimento antes de continuar.";
+    mensagem.className="erro";
+    return;
+  }
+
+  try{
+    if(!navigator.mediaDevices?.getUserMedia){
+      throw new Error("Navegador sem suporte à câmera ou página fora de HTTPS.");
     }
-  </script>
+
+    mensagem.className="";
+    mensagem.textContent="Solicitando acesso à câmera...";
+
+    fluxoCamera=await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{facingMode:"user"}
+    });
+
+    const video=document.getElementById("video");
+    video.srcObject=fluxoCamera;
+    await video.play();
+
+    mensagem.textContent="Câmera aberta com sucesso!";
+    document.getElementById("abrir").disabled=true;
+    document.getElementById("fechar").disabled=false;
+
+  }catch(erro){
+    mensagem.textContent="Não foi possível abrir a câmera: "+erro.message;
+    mensagem.className="erro";
+  }
+}
+
+function fecharCamera(){
+  if(fluxoCamera){
+    fluxoCamera.getTracks().forEach(track=>track.stop());
+    fluxoCamera=null;
+  }
+
+  const video=document.getElementById("video");
+  if(video)video.srcObject=null;
+
+  document.getElementById("abrir").disabled=false;
+  document.getElementById("fechar").disabled=true;
+}
+
+document.getElementById("matricula").addEventListener("keydown",function(e){
+  if(e.key==="Enter")consultarMatricula();
+});
+</script>
 </body>
 </html>
