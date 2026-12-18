@@ -103,6 +103,7 @@ button:disabled { background: #999; cursor: not-allowed; }
     <p>Informe sua matrícula para continuar.</p>
     <input type="text" id="matricula" placeholder="Digite sua matrícula">
     <button id="btnConsultar" onclick="consultarMatricula()">CONSULTAR MATRÍCULA</button>
+    <button type="button" onclick="testarComunicacao()">TESTAR COMUNICAÇÃO COM SERVIDOR</button>
   </div>
 
   <div id="mensagemConsulta" class="mensagem" style="display:none"></div>
@@ -169,6 +170,59 @@ function mostrarMensagem(texto, tipo) {
   elemento.textContent = texto;
   elemento.className = "mensagem";
   if (tipo === "erro") elemento.classList.add("vermelho");
+}
+
+function testarComunicacao() {
+  const callback = "vixparTesteResposta";
+  const botao = document.querySelector(
+    'button[onclick="testarComunicacao()"]'
+  );
+
+  botao.disabled = true;
+  botao.textContent = "TESTANDO...";
+
+  const script = document.createElement("script");
+  let finalizado = false;
+
+  function finalizar() {
+    if (finalizado) return;
+    finalizado = true;
+    botao.disabled = false;
+    botao.textContent = "TESTAR COMUNICAÇÃO COM SERVIDOR";
+    script.remove();
+    delete window[callback];
+  }
+
+  window[callback] = function(resposta) {
+    finalizar();
+    if (resposta && resposta.ok && resposta.teste === true) {
+      mostrarMensagem(
+        "CONEXÃO APROVADA! GitHub Pages e Apps Script estão se comunicando.",
+        "ok"
+      );
+    } else {
+      mostrarMensagem("Resposta inesperada do servidor.", "erro");
+    }
+  };
+
+  script.onerror = function() {
+    finalizar();
+    mostrarMensagem("Erro ao acessar o Apps Script.", "erro");
+  };
+
+  script.src = URL_APPS_SCRIPT +
+    "?acao=testeConexao" +
+    "&callback=" + callback +
+    "&_=" + Date.now();
+
+  document.body.appendChild(script);
+
+  setTimeout(function() {
+    if (!finalizado) {
+      finalizar();
+      mostrarMensagem("Tempo esgotado na comunicação.", "erro");
+    }
+  }, 15000);
 }
 
 function consultarMatricula() {
