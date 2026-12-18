@@ -4,15 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VIXPAR - Lista de Presença</title>
-
+<title>VIXPAR - Cadastro Facial</title>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
-
+* { box-sizing: border-box; }
 body {
   margin: 0;
   padding: 20px;
@@ -20,28 +16,18 @@ body {
   background: #f2f5f2;
   color: #222;
 }
-
 .container {
   max-width: 520px;
   margin: 20px auto;
   padding: 25px;
   background: white;
   border-radius: 14px;
-  box-shadow: 0 3px 15px #00000018;
+  box-shadow: 0 3px 15px #0002;
   text-align: center;
 }
-
-h1 {
-  color: #16833b;
-  margin-bottom: 5px;
-}
-
-.subtitulo {
-  color: #666;
-  margin-bottom: 25px;
-}
-
-input {
+h1 { color: #16833b; }
+.subtitulo { color: #666; margin-bottom: 25px; }
+input[type="text"] {
   width: 100%;
   padding: 14px;
   font-size: 18px;
@@ -49,7 +35,6 @@ input {
   border-radius: 8px;
   margin-bottom: 12px;
 }
-
 button {
   width: 100%;
   padding: 14px;
@@ -62,32 +47,16 @@ button {
   cursor: pointer;
   margin-top: 8px;
 }
-
-button:disabled {
-  background: #999;
-  cursor: not-allowed;
-}
-
-button.secundario {
-  background: #555;
-}
-
-button.negativo {
-  background: #b3261e;
-}
-
-#resultado, #cameraArea {
-  display: none;
-  margin-top: 20px;
-}
-
+button:disabled { background: #999; cursor: not-allowed; }
+.secundario { background: #555; }
+.negativo { background: #b3261e; }
+#resultado, #cameraArea { display: none; margin-top: 20px; }
 .nome {
   font-size: 20px;
   font-weight: bold;
   color: #16833b;
   margin: 15px 0;
 }
-
 .mensagem {
   padding: 12px;
   border-radius: 8px;
@@ -95,7 +64,6 @@ button.negativo {
   margin-top: 15px;
   line-height: 1.5;
 }
-
 #video {
   width: 100%;
   max-height: 420px;
@@ -104,106 +72,60 @@ button.negativo {
   margin-top: 15px;
   transform: scaleX(-1);
 }
-
-#statusDeteccao {
+#statusDeteccao, #resultadoModelo {
   font-weight: bold;
   padding: 14px;
   margin-top: 12px;
   border-radius: 8px;
   background: #eee;
+  overflow-wrap: anywhere;
 }
-
-.verde {
-  color: #137333;
-  background: #e6f4ea !important;
-}
-
-.amarelo {
-  color: #8a5a00;
-  background: #fff4ce !important;
-}
-
-.vermelho {
-  color: #b3261e;
-  background: #fce8e6 !important;
-}
-
+.verde { color: #137333; background: #e6f4ea !important; }
+.amarelo { color: #8a5a00; background: #fff4ce !important; }
+.vermelho { color: #b3261e; background: #fce8e6 !important; }
 .consentimento {
   text-align: left;
   font-size: 14px;
   line-height: 1.5;
   margin-top: 15px;
 }
-
-.consentimento input {
-  width: auto;
-  margin-right: 8px;
-}
-
-.pequeno {
-  font-size: 12px;
-  color: #666;
-  margin-top: 20px;
-}
+.consentimento input { margin-right: 8px; }
+.pequeno { font-size: 12px; color: #666; margin-top: 20px; }
 </style>
 </head>
 
 <body>
-
 <div class="container">
-
   <h1>VIXPAR</h1>
-  <div class="subtitulo">Sistema de Lista de Presença</div>
+  <div class="subtitulo">Sistema de Cadastro Facial</div>
 
   <div id="consultaArea">
     <p>Informe sua matrícula para continuar.</p>
-
-    <input
-      type="text"
-      id="matricula"
-      placeholder="Digite sua matrícula"
-      inputmode="numeric"
-    >
-
-    <button id="btnConsultar" onclick="consultarMatricula()">
-      CONSULTAR MATRÍCULA
-    </button>
+    <input type="text" id="matricula" placeholder="Digite sua matrícula">
+    <button id="btnConsultar" onclick="consultarMatricula()">CONSULTAR MATRÍCULA</button>
   </div>
 
   <div id="mensagemConsulta" class="mensagem" style="display:none"></div>
 
   <div id="resultado">
     <p>Confirme se os dados estão corretos:</p>
-
     <div class="nome" id="nomeColaborador"></div>
-
-    <button onclick="confirmarIdentidade()">
-      SIM, SOU EU
-    </button>
-
-    <button class="negativo" onclick="naoSouEu()">
-      NÃO SOU EU
-    </button>
+    <button onclick="confirmarIdentidade()">SIM, SOU EU</button>
+    <button class="negativo" onclick="naoSouEu()">NÃO SOU EU</button>
   </div>
 
   <div id="cameraArea">
-
-    <h3>Teste de detecção facial</h3>
-
-    <p>
-      Autorize o uso da câmera e posicione seu rosto diante dela.
-    </p>
+    <h3>Cadastro facial - Teste</h3>
+    <p>Posicione seu rosto diante da câmera, em local iluminado.</p>
 
     <div class="consentimento">
       <label>
         <input type="checkbox" id="autorizacaoCamera">
-        Autorizo o uso da câmera exclusivamente para este teste de detecção facial.
+        Autorizo o uso da câmera para este teste de geração do modelo facial.
       </label>
     </div>
 
-    <button id="btnAbrirCamera" onclick="abrirCamera()">
-      ABRIR CÂMERA
-    </button>
+    <button id="btnAbrirCamera" onclick="abrirCamera()">ABRIR CÂMERA</button>
 
     <div id="areaVideo" style="display:none">
       <video id="video" autoplay muted playsinline></video>
@@ -212,17 +134,17 @@ button.negativo {
         Aguardando inicialização...
       </div>
 
-      <button class="secundario" onclick="fecharCamera()">
-        FECHAR CÂMERA
+      <button id="btnGerar" onclick="gerarModelo()" disabled>
+        GERAR MODELO FACIAL
       </button>
+
+      <div id="resultadoModelo" style="display:none"></div>
+
+      <button class="secundario" onclick="fecharCamera()">FECHAR CÂMERA</button>
     </div>
-
   </div>
 
-  <div class="pequeno">
-    VIXPAR - Sistema de Presença
-  </div>
-
+  <div class="pequeno">VIXPAR - Sistema de Presença</div>
 </div>
 
 <script>
@@ -233,21 +155,20 @@ const MODELOS =
 "https://cdn.jsdelivr.net/gh/vladmandic/face-api/model/";
 
 let colaborador = null;
-let fluxoCameraAtivo = false;
 let streamCamera = null;
-let modelosCarregados = false;
+let fluxoCameraAtivo = false;
 let deteccaoEmAndamento = false;
 let quadroPendente = false;
+let modelosCarregados = false;
+let rostoCentralizado = false;
+let ultimaDeteccao = null;
 
 function mostrarMensagem(texto, tipo) {
   const elemento = document.getElementById("mensagemConsulta");
   elemento.style.display = "block";
   elemento.textContent = texto;
   elemento.className = "mensagem";
-
-  if (tipo === "erro") {
-    elemento.classList.add("vermelho");
-  }
+  if (tipo === "erro") elemento.classList.add("vermelho");
 }
 
 function consultarMatricula() {
@@ -300,21 +221,14 @@ function consultarMatricula() {
     }
 
     colaborador = resposta;
-
-    document.getElementById("nomeColaborador").textContent =
-      resposta.nome;
-
+    document.getElementById("nomeColaborador").textContent = resposta.nome;
     document.getElementById("resultado").style.display = "block";
-
     mostrarMensagem("Matrícula localizada com sucesso.", "ok");
   };
 
   script.onerror = function() {
     finalizar();
-    mostrarMensagem(
-      "Erro ao consultar. Verifique sua conexão e tente novamente.",
-      "erro"
-    );
+    mostrarMensagem("Erro ao consultar. Tente novamente.", "erro");
   };
 
   script.src = url;
@@ -323,25 +237,20 @@ function consultarMatricula() {
   setTimeout(function() {
     if (!finalizado) {
       finalizar();
-      mostrarMensagem(
-        "A consulta demorou muito. Tente novamente.",
-        "erro"
-      );
+      mostrarMensagem("A consulta demorou muito. Tente novamente.", "erro");
     }
   }, 15000);
 }
 
 function confirmarIdentidade() {
   if (!colaborador) return;
-
   document.getElementById("resultado").style.display = "none";
   document.getElementById("cameraArea").style.display = "block";
 }
 
 function naoSouEu() {
-  colaborador = null;
   fecharCamera();
-
+  colaborador = null;
   document.getElementById("resultado").style.display = "none";
   document.getElementById("cameraArea").style.display = "none";
   document.getElementById("mensagemConsulta").style.display = "none";
@@ -351,18 +260,19 @@ function naoSouEu() {
 async function carregarModelos() {
   if (modelosCarregados) return;
 
-  atualizarStatus("Carregando detector facial...", "amarelo");
+  atualizarStatus("Carregando modelos de reconhecimento...", "amarelo");
 
-  await faceapi.nets.tinyFaceDetector.loadFromUri(MODELOS);
+  await Promise.all([
+    faceapi.nets.tinyFaceDetector.loadFromUri(MODELOS),
+    faceapi.nets.faceLandmark68Net.loadFromUri(MODELOS),
+    faceapi.nets.faceRecognitionNet.loadFromUri(MODELOS)
+  ]);
 
   modelosCarregados = true;
 }
 
 async function abrirCamera() {
-  const autorizacao =
-    document.getElementById("autorizacaoCamera").checked;
-
-  if (!autorizacao) {
+  if (!document.getElementById("autorizacaoCamera").checked) {
     alert("Marque a autorização para utilizar a câmera neste teste.");
     return;
   }
@@ -372,13 +282,12 @@ async function abrirCamera() {
   botao.textContent = "INICIANDO...";
 
   try {
-    if (!navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia) {
-      throw new Error("A câmera não está disponível neste navegador.");
+    if (!colaborador) throw new Error("Consulte a matrícula primeiro.");
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("Câmera indisponível neste navegador.");
     }
-
     if (!window.faceapi) {
-      throw new Error("A biblioteca de detecção facial não carregou.");
+      throw new Error("Biblioteca facial não carregada.");
     }
 
     await carregarModelos();
@@ -394,32 +303,28 @@ async function abrirCamera() {
 
     const video = document.getElementById("video");
     video.srcObject = streamCamera;
-
     document.getElementById("areaVideo").style.display = "block";
 
-    await new Promise((resolve) => {
+    await new Promise(resolve => {
       video.onloadedmetadata = resolve;
     });
 
     await video.play();
 
     fluxoCameraAtivo = true;
-    deteccaoEmAndamento = false;
+    rostoCentralizado = false;
+    ultimaDeteccao = null;
+    document.getElementById("btnGerar").disabled = true;
+    document.getElementById("resultadoModelo").style.display = "none";
 
     atualizarStatus("Câmera aberta. Procurando rosto...", "amarelo");
-
     detectarContinuamente();
 
   } catch (erro) {
     console.error(erro);
     fecharCamera();
-
-    atualizarStatus(
-      "Não foi possível iniciar: " + erro.message,
-      "vermelho"
-    );
     document.getElementById("areaVideo").style.display = "block";
-
+    atualizarStatus("Erro: " + erro.message, "vermelho");
   } finally {
     botao.disabled = false;
     botao.textContent = "ABRIR CÂMERA";
@@ -427,14 +332,13 @@ async function abrirCamera() {
 }
 
 function atualizarStatus(texto, classe) {
-  const status = document.getElementById("statusDeteccao");
-  status.textContent = texto;
-  status.className = classe;
+  const elemento = document.getElementById("statusDeteccao");
+  elemento.textContent = texto;
+  elemento.className = classe;
 }
 
 async function detectarContinuamente() {
   if (!fluxoCameraAtivo || deteccaoEmAndamento) return;
-
   deteccaoEmAndamento = true;
 
   const video = document.getElementById("video");
@@ -449,52 +353,66 @@ async function detectarContinuamente() {
       quadroPendente = true;
 
       try {
-        const resultado = await faceapi.detectSingleFace(
-          video,
-          new faceapi.TinyFaceDetectorOptions({
-            inputSize: 320,
-            scoreThreshold: 0.5
-          })
-        );
+        const deteccoes = await faceapi
+          .detectAllFaces(
+            video,
+            new faceapi.TinyFaceDetectorOptions({
+              inputSize: 320,
+              scoreThreshold: 0.5
+            })
+          )
+          .withFaceLandmarks()
+          .withFaceDescriptors();
 
         if (!fluxoCameraAtivo) return;
 
-        if (!resultado) {
+        if (deteccoes.length === 0) {
+          rostoCentralizado = false;
+          ultimaDeteccao = null;
+          document.getElementById("btnGerar").disabled = true;
           atualizarStatus("Nenhum rosto identificado. Posicione-se diante da câmera.", "amarelo");
+
+        } else if (deteccoes.length > 1) {
+          rostoCentralizado = false;
+          ultimaDeteccao = null;
+          document.getElementById("btnGerar").disabled = true;
+          atualizarStatus("Mais de um rosto identificado. Deixe apenas uma pessoa na imagem.", "vermelho");
+
         } else {
-          const caixa = resultado.box;
+          const deteccao = deteccoes[0];
+          const caixa = deteccao.detection.box;
 
-          const centroRostoX = caixa.x + caixa.width / 2;
-          const centroRostoY = caixa.y + caixa.height / 2;
-
-          const centroVideoX = video.videoWidth / 2;
-          const centroVideoY = video.videoHeight / 2;
+          const centroX = caixa.x + caixa.width / 2;
+          const centroY = caixa.y + caixa.height / 2;
 
           const toleranciaX = video.videoWidth * 0.18;
           const toleranciaY = video.videoHeight * 0.18;
 
-          const centralizado =
-            Math.abs(centroRostoX - centroVideoX) <= toleranciaX &&
-            Math.abs(centroRostoY - centroVideoY) <= toleranciaY;
+          rostoCentralizado =
+            Math.abs(centroX - video.videoWidth / 2) <= toleranciaX &&
+            Math.abs(centroY - video.videoHeight / 2) <= toleranciaY;
 
-          if (centralizado) {
+          if (rostoCentralizado) {
+            ultimaDeteccao = deteccao;
+            document.getElementById("btnGerar").disabled = false;
             atualizarStatus("ROSTO DETECTADO E CENTRALIZADO!", "verde");
           } else {
+            ultimaDeteccao = null;
+            document.getElementById("btnGerar").disabled = true;
             atualizarStatus("Rosto detectado. Ajuste sua posição para centralizar.", "amarelo");
           }
         }
 
       } catch (erro) {
         console.error(erro);
-        atualizarStatus("Erro durante a detecção facial.", "vermelho");
-
+        atualizarStatus("Erro durante a análise facial.", "vermelho");
       } finally {
         quadroPendente = false;
       }
     }
 
     if (fluxoCameraAtivo) {
-      setTimeout(analisar, 350);
+      setTimeout(analisar, 500);
     } else {
       deteccaoEmAndamento = false;
     }
@@ -503,10 +421,73 @@ async function detectarContinuamente() {
   analisar();
 }
 
+async function gerarModelo() {
+  const botao = document.getElementById("btnGerar");
+
+  if (!fluxoCameraAtivo || !rostoCentralizado || !ultimaDeteccao) {
+    alert("Aguarde o rosto ser detectado e centralizado.");
+    return;
+  }
+
+  botao.disabled = true;
+  botao.textContent = "GERANDO MODELO...";
+
+  try {
+    const video = document.getElementById("video");
+
+    // Faz uma nova leitura diretamente da imagem atual.
+    const deteccoes = await faceapi
+      .detectAllFaces(
+        video,
+        new faceapi.TinyFaceDetectorOptions({
+          inputSize: 320,
+          scoreThreshold: 0.5
+        })
+      )
+      .withFaceLandmarks()
+      .withFaceDescriptors();
+
+    if (!fluxoCameraAtivo) {
+      throw new Error("A câmera foi fechada.");
+    }
+
+    if (deteccoes.length !== 1) {
+      throw new Error("É necessário aparecer somente um rosto na câmera.");
+    }
+
+    const descriptor = deteccoes[0].descriptor;
+
+    if (!descriptor || descriptor.length !== 128) {
+      throw new Error("Não foi possível gerar um modelo facial válido.");
+    }
+
+    // O descritor existe somente nesta sessão de teste.
+    // Não é enviado nem gravado em nenhum lugar.
+    const resultado = document.getElementById("resultadoModelo");
+    resultado.style.display = "block";
+    resultado.className = "verde";
+    resultado.textContent =
+      "MODELO FACIAL GERADO COM SUCESSO! " +
+      "Descritor com " + descriptor.length +
+      " valores numéricos. Nenhum dado foi salvo.";
+
+    atualizarStatus("Teste de geração concluído.", "verde");
+
+  } catch (erro) {
+    console.error(erro);
+    atualizarStatus(erro.message, "vermelho");
+  } finally {
+    botao.textContent = "GERAR MODELO FACIAL";
+    botao.disabled = !rostoCentralizado;
+  }
+}
+
 function fecharCamera() {
   fluxoCameraAtivo = false;
   deteccaoEmAndamento = false;
   quadroPendente = false;
+  rostoCentralizado = false;
+  ultimaDeteccao = null;
 
   if (streamCamera) {
     streamCamera.getTracks().forEach(track => track.stop());
@@ -519,8 +500,6 @@ function fecharCamera() {
 
   document.getElementById("areaVideo").style.display = "none";
 }
-
 </script>
-
 </body>
 </html>
